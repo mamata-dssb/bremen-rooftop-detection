@@ -1,9 +1,13 @@
+# Training and prediction
 ultralytics>=8.3.0
 torch>=2.2
-rasterio>=1.3
-geopandas>=1.0
+
+# Polygon area calculation
 shapely>=2.0
 pandas>=2.2
+
+# Notebooks (dataset checks and label review)
 numpy>=1.26
 pillow>=10.0
 matplotlib>=3.8
+pyyaml>=6.0

@@ -2,107 +2,128 @@
 
 Project 5, MDSSB-DSAI-01 Digital Transformation of Organizations, Fall 2026.
 
-Instance segmentation of rooftops on Bremen orthophotos, used to estimate total
+Instance segmentation of rooftops in Bremen orthophotos, used to estimate total
 roof area and annual solar energy potential.
 
-## The data (provided by Stefano Pinto, 21 Sept 2026)
+## Data
 
-Already chipped and labelled — no tiling or polygon conversion needed.
+Provided by the project owner, already chipped and labelled in YOLO segmentation
+format.
 
-| Folder | Files | Labels |
+| Folder | Chips | Labels |
 | --- | --- | --- |
 | `images/train` | 37,681 | yes |
 | `images/val` | 8,074 | yes |
-| `images/unknown` | 8,075 | **no — this is what we predict** |
+| `images/unknown` | 8,075 | **no — these are what we predict** |
 
-- Chips are **512 × 512 px**, cut from 5000 × 5000 orthophotos at 10 cm/pixel
-- Labels are YOLO segmentation format, one class: `0` = roof
-- Empty label files exist where a chip has no roof (~10% of training, kept as negatives)
-- Unzipped size: **17.4 GB**
-- `dataset/dataset.yaml` is included
+- Chips are **512 × 512 px**, cut from 5000 × 5000 orthophotos with **no resizing**;
+  incomplete edge chips were discarded, giving 81 chips (9 × 9) per tile
+- **1 pixel = 10 cm**, so one chip covers 51.2 × 51.2 m = **2,621.44 m²**
+- One class: `0` = roof
+- ~10% of labelled chips are empty, kept deliberately as negative examples
+- Unzipped size: 18.98 GB
+
+Sources:
+
+- Imagery — [ATKIS DOP10 Land Bremen](https://metaver.de/trefferanzeige?docuuid=da0da45b-b28a-44c6-b15c-413cbc990307&provider=hb%3Bhe&metadata_group=3%3B4%3B2&type=opendata), flown March 2025
+- Polygons — [ALKIS Liegenschaftskarte Stadt Bremen](https://www.geoportal.de/info/b46d50b5-10f5-4b93-9801-9404a1e4b631), `GebaeudeBauwerk.shp`, last updated August 2026
+
+## Data verification
+
+Every one of the 45,755 label files in `train` and `val` was checked:
+
+| | train | val |
+| --- | --- | --- |
+| polygons | 286,998 | 61,718 |
+| malformed lines | 0 | 0 |
+| coordinates outside 0–1 | 0 | 0 |
+| empty (negative) chips | 4,057 (10.8%) | 815 (10.1%) |
+| polygons touching a chip edge | 54.3% | 54.7% |
+
+Total labelled footprint area: **25.675 km²**.
 
 ## Pipeline
 
 ```
-check_dataset.py     verify counts, labels, coordinate ranges
+check_dataset.py      verify counts, labels, coordinate ranges
       ↓
-train.py             YOLO-seg, imgsz=512, on Kaggle GPU
+train.py              YOLO-seg, imgsz=512, Kaggle GPU
       ↓
-predict_unknown.py   predict polygons for the 8,075 unlabelled chips
+predict_unknown.py    predict the 8,075 unlabelled chips
       ↓
-compute_area.py      all polygons (train + val + predicted) → m²
+compute_area.py       all polygons → m²
       ↓
-solar_potential.py   area → capacity → annual kWh
+solar_potential.py    area → capacity → annual kWh
 ```
+
+`make_tile_split.py` is separate — see Known issues below.
 
 ## Running it
 
 ```bash
 pip install -r requirements.txt
 
-# 1. always start here
 python src/check_dataset.py --root dataset
 
-# 2. quick smoke run before committing GPU hours
+# smoke run first, before spending GPU quota
 python src/train.py --data dataset/dataset.yaml --epochs 3 --fraction 0.05
 
-# 3. real run
 python src/train.py --data dataset/dataset.yaml --epochs 50
 
-# 4. predict the unknown chips
 python src/predict_unknown.py \
     --weights runs/segment/rooftop-seg/weights/best.pt \
     --images dataset/images/unknown \
     --output predictions/unknown
 
-# 5. total area
 python src/compute_area.py \
     --labels dataset/labels/train dataset/labels/val predictions/unknown \
     --output results/roof_areas.csv
 
-# 6. solar potential (fill in the PVGIS figure first)
 python src/solar_potential.py --areas results/roof_areas.csv
 ```
 
-## The area conversion
+## Area conversion
 
 ```
 chip side = 512 px × 0.1 m/px = 51.2 m
-chip area = 51.2² = 2621.44 m²
-area_m2   = normalised polygon area × 2621.44
+chip area = 51.2² = 2,621.44 m²
+area_m²   = normalised polygon area × 2,621.44
 ```
 
-Checked against a real polygon from Stefano's example file (`chip_65`): 42.9 m²,
-which is a plausible small roof.
+## Known issues
 
-**This assumes the chips were cut at native 10 cm resolution and not resized.**
-Confirm with Stefano. If they were resized, every number in the report is wrong.
+**The provided split leaks.** Train, validation and unknown were sampled at the
+individual chip level, so chips from the same aerial photo appear in more than
+one split. Measured: 1,253 of 1,254 validation tiles (99.9%) also appear in
+training, and all 1,275 unknown tiles do. The provided validation score is
+therefore optimistic. `make_tile_split.py` builds a tile-disjoint split from the
+training chips so the size of that optimism can be measured and reported.
 
-## Open questions for Stefano
+**Polygons are footprints, not roof surfaces.** The roofs in these images are
+pitched, so the true surface is larger than the footprint we measure.
 
-1. Were the chips resized when cut, or are they still 10 cm per pixel?
-2. Footprint area, or roof surface corrected for pitch?
-3. Own solar assumptions (kWp/m², performance ratio, yield), or a reference?
-4. Deliverables besides the repo — report, and what length?
+**Interior courtyards are not excluded.** Only each building's exterior ring is
+in the labels, so courtyard buildings count as solid. Slight overestimate.
 
-## Things that will break this project
+**Half the polygons are under 25 m²** — the source layer is *Gebäude/Bauwerk*,
+which includes garages, sheds and allotment structures. They are only 6.6% of
+total area.
+
+**Imagery and polygons are 17 months apart** (March 2025 vs August 2026), so
+some labels may not match what is visible. The label quality check quantifies
+this.
+
+## Notebooks
+
+- `kaggle_setup_and_smoke_test.ipynb` — GPU check, dataset check, 2-epoch smoke
+  run, area conversion sanity check
+- `label_quality_check.ipynb` — no coding required; displays chips with their
+  polygons overlaid so mismatches can be counted by eye
+
+## Things that will break this
 
 - **`imgsz` must be 512.** The YOLO default of 640 silently upscales every chip.
-- **Only `train` and `val` exist.** `val` is used for early stopping, so it isn't a
-  clean test set. Either report that honestly or carve a held-out slice off `train`.
-- **17.4 GB.** Don't move this around repeatedly. Upload to Kaggle once as a Dataset
-  and work there. Stefano offered to cut it down to central Bremen if it's too heavy.
-- **The solar numbers are assumptions, not results.** Every constant in
-  `solar_potential.py` needs a sourced value and a citation.
-
-## Status
-
-| Step | Owner | Status |
-| --- | --- | --- |
-| Data downloaded and unzipped | | in progress |
-| Dataset check | | code ready |
-| Training | | code ready, not run |
-| Prediction on unknown | | code ready, not run |
-| Area calculation | | code ready, conversion verified |
-| Solar potential | | blocked on PVGIS figure |
-| Report | | not started |
+- **`/kaggle/input` is read-only** and ultralytics writes a `labels.cache` next
+  to the labels. The setup notebook works around this with symlinks.
+- **The solar constants are unset on purpose.** `solar_potential.py` refuses to
+  run until real, cited values are entered.
