@@ -1,0 +1,32 @@
+# data — never commit orthophotos or labels
+data/
+dataset/
+dataset_subset/
+predictions/
+results/
+*.png
+*.jpg
+*.tif
+*.tiff
+*.jp2
+*.shp
+*.gpkg
+*.zip
+ 
+# model outputs
+runs/
+*.pt
+ 
+# python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+ 
+# credentials — never commit these
+kaggle.json
+.kaggle/
+ 
+# os
+.DS_Store
+Thumbs.db
