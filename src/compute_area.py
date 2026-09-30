@@ -13,12 +13,20 @@ polygon's area in normalised units multiplies straight through:
 
     area_m2 = normalised_polygon_area x 2621.44
 
-ASSUMPTION TO CONFIRM WITH STEFANO: that the chips are cut at native 10 cm
-resolution and were not resized. If they were resized, this constant is wrong
-and so is every number in the report. Ask before presenting results.
+CONFIRMED by the project owner (Stefano Pinto, 30 Sept 2026): the 5000x5000
+orthophotos were chipped directly into 512x512 pieces with no resizing, and
+incomplete edge chips were discarded. 1 pixel = 10 cm. So 2621.44 m2 per chip
+is correct.
 
-This gives the 2D footprint area. Whether he wants a pitch-corrected roof
-surface instead is the other open question.
+This gives the 2D building FOOTPRINT area. Real roof surface is larger, because
+the roofs in these images are pitched. We report footprint and state this as a
+limitation rather than guessing a pitch angle we cannot measure from a
+straight-down photo.
+
+Note: interior courtyards are not excluded. The label file only carries each
+building's exterior ring (the project owner's code discards interior holes), so
+buildings built around a courtyard are counted as solid. This slightly
+overestimates area and belongs in the limitations section.
 
 Usage:
     python src/compute_area.py \
