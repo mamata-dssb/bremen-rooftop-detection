@@ -101,7 +101,11 @@ therefore optimistic. `make_tile_split.py` builds a tile-disjoint split from the
 training chips so the size of that optimism can be measured and reported.
 
 **Polygons are footprints, not roof surfaces.** The roofs in these images are
-pitched, so the true surface is larger than the footprint we measure.
+pitched, so the true surface is larger than the footprint, by 1/cos(pitch), about
+22% at a 35 degree pitch. We report footprint, because pitch cannot be measured
+from a nadir image and any correction factor would be invented. Note also that
+only the south facing slope of a pitched roof is viable for photovoltaics, so
+footprint is a closer proxy for usable area than total roof surface would be.
 
 **Interior courtyards are not excluded.** Only each building's exterior ring is
 in the labels, so courtyard buildings count as solid. Slight overestimate.
