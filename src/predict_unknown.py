@@ -7,7 +7,7 @@ calculation downstream treats both identically, with no special cases.
 
 Usage:
     python src/predict_unknown.py \
-        --weights runs/segment/rooftop-seg/weights/best.pt \
+        --weights runs/segment/rooftop-full/weights/best.pt \
         --images  dataset/images/unknown \
         --output  predictions/unknown
 """

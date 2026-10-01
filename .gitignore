@@ -1,10 +1,10 @@
-# data, never commit images or labels
+﻿# data: never commit orthophotos or labels
 data/
 dataset/
 dataset_subset/
 predictions/
-results/
 *.png
+!figures/*.png
 *.jpg
 *.tif
 *.tiff
@@ -17,15 +17,15 @@ results/
 runs/
 *.pt
 
-# credentials, never commit these
-kaggle.json
-.kaggle/
-
 # python
 __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+
+# credentials: never commit these
+kaggle.json
+.kaggle/
 
 # os
 .DS_Store

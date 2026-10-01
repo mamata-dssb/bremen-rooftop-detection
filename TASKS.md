@@ -9,7 +9,7 @@ Three members. One writes the code, the other two own work that needs no program
 | Kaggle setup, GPU confirmed | 2x Tesla T4, 30 h/week quota | done |
 | Dataset uploaded to Kaggle | 18.59 GB, private | done |
 | Smoke test | pipeline runs end to end | done |
-| Full training run | best.pt, mask mAP50 | not started |
+| Full training run | best.pt, mask mAP50 | in progress |
 | Predict the 8,075 unknown chips | prediction label files | blocked by training |
 | Total roof area | roof_areas.csv | blocked by prediction |
 | Solar potential | annual kWh | blocked by area and by Aziz's figures |

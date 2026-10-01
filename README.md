@@ -72,7 +72,7 @@ python src/train.py --data dataset/dataset.yaml --epochs 2 --fraction 0.02
 python src/train.py --data dataset/dataset.yaml --epochs 30
 
 python src/predict_unknown.py \
-    --weights runs/segment/rooftop-seg/weights/best.pt \
+    --weights runs/segment/rooftop-full/weights/best.pt \
     --images dataset/images/unknown \
     --output predictions/unknown
 
@@ -122,6 +122,7 @@ this.
 
 - `kaggle_setup_and_smoke_test.ipynb`: GPU check, dataset check, 2-epoch smoke
   run, area conversion sanity check
+- `train_full.ipynb`: the real run. 30 epochs, all 37,681 chips, both T4s
 - `label_quality_check.ipynb`: no coding required; displays chips with their
   polygons overlaid so mismatches can be counted by eye
 

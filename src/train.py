@@ -31,7 +31,7 @@ def main():
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--fraction", type=float, default=1.0,
                         help="train on a fraction of the data, e.g. 0.1 for a fast first run")
-    parser.add_argument("--name", default="rooftop-seg")
+    parser.add_argument("--name", default="rooftop-full")
     args = parser.parse_args()
 
     if torch.cuda.is_available():
