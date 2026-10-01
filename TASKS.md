@@ -61,7 +61,15 @@ textbooks, so the papers count towards the grade.
 ## Open questions
 
 - Submission date. Michalke said end of November or mid December and will confirm.
-- Footprint area, or roof surface corrected for pitch. Stefano has not answered this.
+
+## Decisions we made ourselves
+
+- We report 2D footprint area, not roof surface corrected for pitch. Pitch cannot
+  be measured from a photo taken straight down, so any correction factor would be
+  invented. The report states this as a limitation: true roof surface is larger by
+  1/cos(pitch), about 22 per cent at a 35 degree pitch, but only the south facing
+  slope of a pitched roof is usable for solar, so footprint is a closer proxy for
+  usable area than total roof surface would be.
 
 ## Answered
 
