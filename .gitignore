@@ -1,4 +1,4 @@
-# data — never commit orthophotos or labels
+# data, never commit images or labels
 data/
 dataset/
 dataset_subset/
@@ -12,21 +12,21 @@ results/
 *.shp
 *.gpkg
 *.zip
- 
+
 # model outputs
 runs/
 *.pt
- 
+
+# credentials, never commit these
+kaggle.json
+.kaggle/
+
 # python
 __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
- 
-# credentials — never commit these
-kaggle.json
-.kaggle/
- 
+
 # os
 .DS_Store
 Thumbs.db
