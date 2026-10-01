@@ -1,4 +1,4 @@
-# Rooftop Detection — Bremen Solar Potential
+# Rooftop Detection: Bremen Solar Potential
 
 Project 5, MDSSB-DSAI-01 Digital Transformation of Organizations, Fall 2026.
 
@@ -14,19 +14,19 @@ format.
 | --- | --- | --- |
 | `images/train` | 37,681 | yes |
 | `images/val` | 8,074 | yes |
-| `images/unknown` | 8,075 | **no — these are what we predict** |
+| `images/unknown` | 8,075 | **no, these are what we predict** |
 
 - Chips are **512 × 512 px**, cut from 5000 × 5000 orthophotos with **no resizing**;
   incomplete edge chips were discarded, giving 81 chips (9 × 9) per tile
 - **1 pixel = 10 cm**, so one chip covers 51.2 × 51.2 m = **2,621.44 m²**
 - One class: `0` = roof
 - ~10% of labelled chips are empty, kept deliberately as negative examples
-- Unzipped size: 18.98 GB
+- Size on Kaggle: 18.59 GB, 99.6k files
 
 Sources:
 
-- Imagery — [ATKIS DOP10 Land Bremen](https://metaver.de/trefferanzeige?docuuid=da0da45b-b28a-44c6-b15c-413cbc990307&provider=hb%3Bhe&metadata_group=3%3B4%3B2&type=opendata), flown March 2025
-- Polygons — [ALKIS Liegenschaftskarte Stadt Bremen](https://www.geoportal.de/info/b46d50b5-10f5-4b93-9801-9404a1e4b631), `GebaeudeBauwerk.shp`, last updated August 2026
+- Imagery: [ATKIS DOP10 Land Bremen](https://metaver.de/trefferanzeige?docuuid=da0da45b-b28a-44c6-b15c-413cbc990307&provider=hb%3Bhe&metadata_group=3%3B4%3B2&type=opendata), flown March 2025
+- Polygons: [ALKIS Liegenschaftskarte Stadt Bremen](https://www.geoportal.de/info/b46d50b5-10f5-4b93-9801-9404a1e4b631), `GebaeudeBauwerk.shp`, last updated August 2026
 
 ## Data verification
 
@@ -34,9 +34,10 @@ Every one of the 45,755 label files in `train` and `val` was checked:
 
 | | train | val |
 | --- | --- | --- |
+| label files | 37,681 | 8,074 |
 | polygons | 286,998 | 61,718 |
 | malformed lines | 0 | 0 |
-| coordinates outside 0–1 | 0 | 0 |
+| coordinates outside 0 to 1 | 0 | 0 |
 | empty (negative) chips | 4,057 (10.8%) | 815 (10.1%) |
 | polygons touching a chip edge | 54.3% | 54.7% |
 
@@ -56,7 +57,7 @@ compute_area.py       all polygons → m²
 solar_potential.py    area → capacity → annual kWh
 ```
 
-`make_tile_split.py` is separate — see Known issues below.
+`make_tile_split.py` is not part of this chain. See Known issues.
 
 ## Running it
 
@@ -66,9 +67,9 @@ pip install -r requirements.txt
 python src/check_dataset.py --root dataset
 
 # smoke run first, before spending GPU quota
-python src/train.py --data dataset/dataset.yaml --epochs 3 --fraction 0.05
+python src/train.py --data dataset/dataset.yaml --epochs 2 --fraction 0.02
 
-python src/train.py --data dataset/dataset.yaml --epochs 50
+python src/train.py --data dataset/dataset.yaml --epochs 30
 
 python src/predict_unknown.py \
     --weights runs/segment/rooftop-seg/weights/best.pt \
@@ -105,9 +106,9 @@ pitched, so the true surface is larger than the footprint we measure.
 **Interior courtyards are not excluded.** Only each building's exterior ring is
 in the labels, so courtyard buildings count as solid. Slight overestimate.
 
-**Half the polygons are under 25 m²** — the source layer is *Gebäude/Bauwerk*,
-which includes garages, sheds and allotment structures. They are only 6.6% of
-total area.
+**Half the polygons are under 25 m².** The source layer is *Gebäude/Bauwerk*,
+which includes garages, sheds and allotment structures. They account for only
+6.6% of the total area.
 
 **Imagery and polygons are 17 months apart** (March 2025 vs August 2026), so
 some labels may not match what is visible. The label quality check quantifies
@@ -115,15 +116,16 @@ this.
 
 ## Notebooks
 
-- `kaggle_setup_and_smoke_test.ipynb` — GPU check, dataset check, 2-epoch smoke
+- `kaggle_setup_and_smoke_test.ipynb`: GPU check, dataset check, 2-epoch smoke
   run, area conversion sanity check
-- `label_quality_check.ipynb` — no coding required; displays chips with their
+- `label_quality_check.ipynb`: no coding required; displays chips with their
   polygons overlaid so mismatches can be counted by eye
 
 ## Things that will break this
 
 - **`imgsz` must be 512.** The YOLO default of 640 silently upscales every chip.
 - **`/kaggle/input` is read-only** and ultralytics writes a `labels.cache` next
-  to the labels. The setup notebook works around this with symlinks.
+  to the labels. Copy the labels into `/kaggle/working` and symlink the images,
+  otherwise every run rescans 45,755 label files.
 - **The solar constants are unset on purpose.** `solar_potential.py` refuses to
   run until real, cited values are entered.

@@ -8,7 +8,11 @@ default of 640, which would silently upscale every image.
 Run on Kaggle with the GPU accelerator on. Check the printed device line.
 
 Usage:
-    python src/train.py --data /kaggle/input/bremen-rooftops/dataset/dataset.yaml
+    python src/train.py --data /kaggle/working/data.yaml
+
+On Kaggle, build that data.yaml first: copy the labels into /kaggle/working and
+symlink the images there. /kaggle/input is read-only and ultralytics needs to
+write a labels.cache next to the labels.
 """
 
 import argparse
