@@ -6,6 +6,7 @@ predictions/
 *.png
 !figures/*.png
 *.jpg
+!figures/*.jpg
 *.tif
 *.tiff
 *.jp2
@@ -16,6 +17,7 @@ predictions/
 # model outputs
 runs/
 *.pt
+kaggle_outputs/
 
 # python
 __pycache__/

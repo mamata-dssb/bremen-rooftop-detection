@@ -18,6 +18,20 @@ orthophotos were chipped directly into 512x512 pieces with no resizing, and
 incomplete edge chips were discarded. 1 pixel = 10 cm. So 2621.44 m2 per chip
 is correct.
 
+DOUBLE COUNTING
+---------------
+Two things can make a naive sum too large, and this script handles both.
+
+1. Exact duplicates. 577 of the 8,074 validation label files contain the same
+   polygon written twice. Ultralytics reported this during the training run of
+   1 October 2026 ("duplicate labels removed"). Identical coordinate lines
+   inside one chip are dropped here before anything is measured.
+
+2. Overlapping polygons. Two different buildings whose outlines overlap would
+   have their shared strip counted twice. The script therefore reports a merged
+   total as well: all polygons in a chip are merged into one shape first, and
+   that shape's area is measured. The merged total is the figure to quote.
+
 This gives the 2D building FOOTPRINT area. Real roof surface is larger, because
 the roofs in these images are pitched. We report footprint and state this as a
 limitation rather than guessing a pitch angle we cannot measure from a
@@ -39,6 +53,7 @@ import csv
 from pathlib import Path
 
 from shapely.geometry import Polygon
+from shapely.ops import unary_union
 
 PIXELS_PER_CHIP = 512
 METRES_PER_PIXEL = 0.10
@@ -46,15 +61,30 @@ CHIP_AREA_M2 = (PIXELS_PER_CHIP * METRES_PER_PIXEL) ** 2   # 2621.44
 
 
 def parse_label_file(path: Path):
-    """Yield shapely Polygons from one YOLO segmentation label file."""
+    """
+    Read one YOLO segmentation label file.
+
+    Returns (polygons, n_duplicates_dropped).
+    A duplicate is a coordinate line that already appeared in the same file.
+    """
     text = path.read_text().strip()
     if not text:
-        return
+        return [], 0
+
+    polygons = []
+    seen = set()
+    duplicates = 0
 
     for line_no, line in enumerate(text.splitlines(), 1):
         parts = line.split()
         if len(parts) < 7:          # class id + at least 3 points
             continue
+
+        key = " ".join(parts)
+        if key in seen:
+            duplicates += 1
+            continue
+        seen.add(key)
 
         values = [float(v) for v in parts[1:]]
         if len(values) % 2 != 0:
@@ -69,7 +99,9 @@ def parse_label_file(path: Path):
         if poly.is_empty or poly.area <= 0:
             continue
 
-        yield poly
+        polygons.append(poly)
+
+    return polygons, duplicates
 
 
 def main():
@@ -80,6 +112,8 @@ def main():
     args = parser.parse_args()
 
     rows = []
+    merged_by_source = {}     # source -> merged area in m2
+    dupes_by_source = {}      # source -> duplicate lines dropped
 
     for folder in args.labels:
         folder = Path(folder)
@@ -87,8 +121,14 @@ def main():
         files = sorted(folder.glob("*.txt"))
         print(f"{source}: {len(files)} label files")
 
+        merged_by_source.setdefault(source, 0.0)
+        dupes_by_source.setdefault(source, 0)
+
         for f in files:
-            for i, poly in enumerate(parse_label_file(f)):
+            polygons, duplicates = parse_label_file(f)
+            dupes_by_source[source] += duplicates
+
+            for i, poly in enumerate(polygons):
                 rows.append({
                     "source": source,
                     "chip": f.stem,
@@ -96,6 +136,10 @@ def main():
                     "area_normalised": poly.area,
                     "area_m2": poly.area * CHIP_AREA_M2,
                 })
+
+            if polygons:
+                merged = unary_union(polygons)
+                merged_by_source[source] += merged.area * CHIP_AREA_M2
 
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -108,23 +152,36 @@ def main():
 
     print(f"\n{len(rows)} polygons written to {out}")
 
-    # summary per source, plus a sanity check
     by_source = {}
     for r in rows:
         by_source.setdefault(r["source"], []).append(r["area_m2"])
 
-    print(f"\n{'source':<12} {'polygons':>10} {'total m2':>16} {'mean m2':>10}")
-    grand_total = 0.0
+    print(f"\n{'source':<12} {'polygons':>10} {'dup dropped':>12} "
+          f"{'summed m2':>16} {'merged m2':>16} {'mean m2':>10}")
+
+    grand_sum = 0.0
+    grand_merged = 0.0
     for source, areas in by_source.items():
         total = sum(areas)
-        grand_total += total
-        print(f"{source:<12} {len(areas):>10,} {total:>16,.0f} {total/len(areas):>10,.1f}")
+        merged = merged_by_source[source]
+        grand_sum += total
+        grand_merged += merged
+        print(f"{source:<12} {len(areas):>10,} {dupes_by_source[source]:>12,} "
+              f"{total:>16,.0f} {merged:>16,.0f} {total/len(areas):>10,.1f}")
 
-    print(f"{'TOTAL':<12} {len(rows):>10,} {grand_total:>16,.0f}")
-    print(f"\n= {grand_total/1e6:,.2f} km2 of rooftop")
+    print(f"{'TOTAL':<12} {len(rows):>10,} {sum(dupes_by_source.values()):>12,} "
+          f"{grand_sum:>16,.0f} {grand_merged:>16,.0f}")
+
+    print(f"\nSummed (overlaps counted twice):  {grand_sum/1e6:,.3f} km2")
+    print(f"Merged (overlaps counted once):   {grand_merged/1e6:,.3f} km2  <- quote this one")
+
+    overlap = grand_sum - grand_merged
+    if grand_sum > 0:
+        print(f"Difference from overlap:          {overlap/1e6:,.3f} km2 "
+              f"({overlap/grand_sum:.2%})")
 
     # a mean roof far outside roughly 40-400 m2 means the conversion is wrong
-    mean_all = grand_total / max(len(rows), 1)
+    mean_all = grand_sum / max(len(rows), 1)
     if not 20 <= mean_all <= 800:
         print(f"\nWARNING: mean roof area is {mean_all:,.0f} m2, which is not plausible.")
         print("Check the 10 cm per pixel assumption before using these numbers.")
