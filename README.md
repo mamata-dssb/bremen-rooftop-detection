@@ -35,11 +35,15 @@ Every one of the 45,755 label files in `train` and `val` was checked:
 | | train | val |
 | --- | --- | --- |
 | label files | 37,681 | 8,074 |
-| polygons | 286,998 | 61,718 |
+| polygons | 286,988 | 61,718 |
 | malformed lines | 0 | 0 |
 | coordinates outside 0 to 1 | 0 | 0 |
 | empty (negative) chips | 4,057 (10.8%) | 815 (10.1%) |
 | polygons touching a chip edge | 54.3% | 54.7% |
+
+A polygon counts as touching the edge when its bounding box comes within 0.002 of
+the chip boundary, about one pixel of 512. `analyse_results.py` uses 0.005, about
+2.5 pixels, which gives 55.0% across both splits combined.
 
 ## Results
 
@@ -52,7 +56,7 @@ Kaggle and were evaluated on the provided validation split.
 | --- | --- | --- | --- | --- | --- |
 | yolo11n-seg, 30 ep, 512 px | 0.6360 | 0.4080 | 0.565 | 0.6623 | 4.70 |
 | yolo11s-seg, 18 ep, 512 px | 0.6574 | 0.4432 | 0.580 | 0.6716 | 3.17 |
-| **yolo11s-seg, 30 ep, 512 px** | **0.6661** | **0.4523** | **0.588** | 0.6809 | 4.87 |
+| **yolo11s-seg, 30 ep, 512 px** | **0.6661** | **0.4530** | **0.588** | 0.6809 | 4.87 |
 | yolo11s-seg, 22 ep, 640 px, mask_ratio 2 | 0.6626 | 0.4439 | 0.581 | 0.6840 | 6.80 |
 
 Training hours are the figure each run's log reports as "N epochs completed in
@@ -454,25 +458,46 @@ affecting 577 of the 8,074 validation chips. `compute_area.py` drops exact
 duplicates before measuring.
 
 **Labelled polygons overlap each other by 8.4% of their area** (8.6% in val).
-ALKIS building footprints should not overlap. The cause has not been established.
-One hypothesis, consistent with the label check finding polygons on a fan, a pipe
-and a machine, is that *Bauwerk* entries sit inside *Gebäude* entries: plant
-equipment on a roof recorded as its own structure. This is testable by measuring,
-for each overlapping pair, the intersection divided by the smaller polygon's area.
-A value near 1 would mean one polygon contains the other and support the
-hypothesis; a small value would point to edge artefacts from the chipping
-instead. That test has not been run. Merging before measuring removes 1.75 km²
-of double counting in the training split regardless of the cause.
+ALKIS building footprints should not overlap. The cause was established by
+`containment_test.py`: for every overlapping pair in 6,000 random training
+chips, the intersection was divided by the area of the smaller polygon.
+
+| intersection over smaller polygon | pairs | share |
+| --- | --- | --- |
+| 0.99 and above, contained | 6,652 | 91.7% |
+| 0.90 to 0.99 | 17 | 0.2% |
+| 0.50 to 0.90 | 44 | 0.6% |
+| 0.10 to 0.50 | 37 | 0.5% |
+| below 0.10, edge contact | 505 | 7.0% |
+
+Median ratio 1.000. In 91.7% of cases one polygon lies entirely inside another,
+so this is not an artefact of the chipping, which would produce edge contact and
+accounts for only 7%.
+
+The sizes say what is contained. The inner polygon has a median area of 11.2 m²
+against 24.5 m² for all labelled polygons, the outer has a median of 99.9 m²,
+and 47% of inner polygons are under 10 m². The inner is typically 12.5% of the
+area of the shape around it.
+
+Small structures recorded on top of large buildings, which is what the label
+check found by eye when it identified a fan, a pipe and a machine. The overlap
+and the label errors have one cause: *Gebaeude/Bauwerk* records roof plant as
+its own structure. Merging before measuring is therefore the correct treatment,
+not merely a convenient one, and it removes 1.75 km² of double counting in the
+training split.
 
 ## Notebooks
 
-Two notebooks remain. Training, prediction and analysis live in `src/` so there
-is one version of each step rather than two that can drift apart.
+Three notebooks. Prediction and analysis live in `src/` so there is one version
+of each step rather than two that can drift apart.
 
 - `kaggle_setup_and_smoke_test.ipynb`: GPU check, dataset check, 2-epoch smoke
   run, area conversion sanity check
 - `label_quality_check.ipynb`: no coding required; displays chips with their
   polygons overlaid so mismatches can be counted by eye
+- `train_full.ipynb`: the Kaggle notebook that produced the reported model. Five
+  cells, and it calls the same settings as `src/train.py`. Kept as the record of
+  how the reported run was actually launched, not as a second implementation.
 
 ## Things that will break this
 

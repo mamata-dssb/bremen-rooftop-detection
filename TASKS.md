@@ -57,6 +57,10 @@ before the deadline. To get any feedback the draft has to reach him by
 | Specific yield from PVGIS 5.3 | 998 kWh/kWp/y free-standing, 966 building-integrated, SARAH3, 2005-2023 |
 | Panel power density from a datasheet | 0.2202 kWp/m2, Jinko Tiger Neo JKM440N-54HL4R-B |
 | Solar potential | 5.977 GWp, 5.968 TWh/y at 100% coverage, with a 30 to 70% sensitivity range |
+| Containment test on overlapping polygons | 91.7% of overlapping pairs are one polygon inside another, median ratio 1.000 |
+| Visual check of predictions | 16 chips compared against their labels, misses confirmed by eye |
+| Priority site list | 20 densest tiles with WGS84 coordinates, 1.90 km2 of roof from 1.4% of the land |
+| Report drafted | 20 pages, all five figures placed, every number traced to this repo |
 
 Training time across the five runs was 22.0 hours (4.70, 3.17, 4.87, 6.80, 2.50).
 Billed session time is higher because it includes mounting the dataset and the
@@ -86,11 +90,12 @@ many lines each detection became, so a future run will not have the problem.
 
 ### To do
 
-| Task | Output | Status |
-| --- | --- | --- |
-| Second reviewer on one of Judith's label rounds | agreement rate between two people | not started |
-| Report section on method and results | written section | not started |
-| Slides on model, method and results | about 8 slides | not started |
+| Task | Output | Status | By |
+| --- | --- | --- | --- |
+| Slides on model, method and results | about 8 slides | not started | 1 Dec |
+| Send the report draft to Michalke | so the 24 hour feedback rule still applies | not started | 2 Dec, 23:59 |
+| Rehearse the talk once with a timer | 15 minutes of speaking | not started | 2 Dec |
+| Second reviewer on one of Judith's label rounds | agreement rate between two people | optional, drop if short of time | - |
 
 The PVGIS and panel rows were the departed member's. They were technical
 lookups, so they sat better here than with Judith. Both were done on
@@ -116,13 +121,15 @@ buildings. That link is one of the report's main findings.
 
 ### To do
 
-| Task | Output | Status |
-| --- | --- | --- |
-| Confirm how many chips were checked in seeds 4 and 5 | fixes the error rate denominator | waiting |
-| Add the measured numbers to the business case | revised draft | not started |
-| Check the model's predictions | list of bad predictions | ready to start |
-| 3 to 5 research papers | short summary of each | delivered 16 Nov, one citation unverified |
-| Slides on the business case and data quality | about 4 slides | not started |
+| Task | Output | Status | By |
+| --- | --- | --- | --- |
+| Open the Yao 2026 DOI and confirm it resolves | keep the citation or drop it | blocking, unanswered since 16 Nov | 30 Nov |
+| Make the paper list and the reference list agree | five works, not six | not started | 30 Nov |
+| Source for the five minute inference claim | a log line, or cut the sentence | not started | 30 Nov |
+| Correct 53,834 in the business case | one number | not started | 30 Nov |
+| Read her sections of the report draft | sections 3.2, 6 and 7 in her own words | not started | 1 Dec |
+| Slides on the business case and data quality | about 4 slides | not started | 1 Dec |
+| Confirm how many chips were checked in seeds 4 and 5 | fixes the error rate denominator | waiting since October | 30 Nov |
 
 The papers were the departed member's. They sit better here because they feed
 the business case she is already writing.
@@ -156,11 +163,17 @@ textbooks, so the papers count towards the grade.
 | Where is the rooftop area? | Half of it in 281 tiles, 70 km2 |
 | Is the sample representative? | No, biased toward built-up areas |
 | Does the coverage assumption matter? | Yes, 100% against 50% halves the energy figure |
+| Why do labelled polygons overlap? | Containment, not chipping: 91.7% of pairs are one shape inside another |
 
 ## Open questions
 
 - Whether the module requires a written declaration of AI tool use, and in what
   form. Check the assignment brief before submitting.
+- The page limit and required format for the report. The draft is 20 pages and
+  is written to be cut rather than extended.
+- Whether the large roofs in figures 3 and 4 already carry solar panels. If they
+  do, the reported potential includes capacity that has already been built, and
+  that belongs in the limitations.
 
 ## Decisions we made ourselves
 
