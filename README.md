@@ -86,11 +86,18 @@ roof seen from above has no correct orientation and every chip is at exactly
 | Box | 0.758 | 0.594 | 0.681 | 0.491 |
 | Mask | 0.758 | 0.588 | 0.666 | 0.453 |
 
-In the 18-epoch run, for which the per-epoch record was checked, validation loss
-was still falling at the final epoch and the training and validation segmentation
-losses were within 0.04 of each other, so the limit was the learning rate
-schedule reaching zero rather than overfitting. The per-epoch record of the
-30-epoch run has not been examined.
+The per-epoch record of this run is in `results/training_rooftop_s30.csv`. It
+converged: the last five epochs added 0.0014 mask mAP50 and the last three
+added 0.0004. Validation segmentation loss was still falling at epoch 30
+(2.1038, then 2.1014, then 2.1006), and the training and validation losses
+ended 0.071 apart, so the model was not overfitting. The learning rate had
+annealed to 0.00038 by then, down from a peak of 0.0297, so what stopped the
+improvement was the cosine schedule reaching its end, not the model running out
+of capacity.
+
+Epochs 2 and 3 score below epoch 1 (0.437 and 0.466 against 0.502). That is the
+warmup period, where the learning rate is deliberately raised from near zero to
+its peak.
 
 ### Rooftop area
 
@@ -150,7 +157,7 @@ One line per labelled polygon, one per detection above confidence 0.25:
 | Group | n | mean m² | median m² | p95 m² |
 | --- | --- | --- | --- | --- |
 | labels | 345,155 | 73.1 | 24.4 | 251.5 |
-| predicted | 53,844 | 88.1 | 37.0 | 301.9 |
+| predicted | 53,834 | 88.1 | 37.0 | 301.9 |
 
 **The labelled median is 24.4 m² and the predicted median is 37.0 m², 52%
 larger.** The model also finds fewer shapes per chip: 6.67 against 7.54 in the
@@ -174,7 +181,7 @@ the 52% gap above is measured on medians.
 The same split is not reported for the predictions, and the reason is worth
 stating. When a predicted outline crosses itself, `buffer(0)` repairs it by
 splitting it into separate pieces, and `predict_unknown.py` writes each piece as
-its own line. The written files therefore hold 60,236 lines for 53,844
+its own line. The written files therefore hold 60,236 lines for 53,834
 detections, and 4,491 of those lines are under 1 m² against only 164 real
 detections that small. The grouping cannot be recovered from the files, so the
 predicted figures above are counted per detection from `detections.csv`,
@@ -473,5 +480,6 @@ is one version of each step rather than two that can drift apart.
 - **`/kaggle/input` is read-only** and ultralytics writes a `labels.cache` next
   to the labels. Copy the labels into `/kaggle/working` and symlink the images,
   otherwise every run rescans 45,755 label files.
-- **The solar constants are unset on purpose.** `solar_potential.py` refuses to
-  run until real, cited values are entered.
+- **The solar constants decide the headline figure.** `solar_potential.py` holds
+  the panel power density and the PVGIS yield, with their sources in the
+  docstring. Changing either changes the energy result.
