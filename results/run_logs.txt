@@ -1,0 +1,96 @@
+Training run logs, extracted verbatim from the Kaggle logs on 1 December 2026.
+
+Every metric in the model selection table comes from the final model.val() pass,
+which Ultralytics prints to four decimal places. The end-of-training validation
+row is printed to three and can differ in the last digit, because that pass
+reloads best.pt and re-runs NMS. Both are recorded below so the difference is on
+the record.
+
+Source files, as downloaded from Kaggle:
+  rooftop-training-full-run_3.log   1,944,842 bytes
+  rooftop-training-full-run_4.log   6,748,429 bytes
+  rooftop-training-full-run_5.log   6,748,429 bytes  (byte-identical to run_4)
+  rooftop-training-full-run_6.log     225,571 bytes
+  rooftop-training-full-run_7.log   1,909,703 bytes
+
+===============================================================
+RUN 1  yolo11n-seg, 30 epochs, 512 px
+run name: rooftop-full
+source:   rooftop-training-full-run_4.log
+===============================================================
+  17461.8s 191 30 epochs completed in 4.700 hours.
+
+  end-of-training validation
+    Class  Images  Instances   Box(P R mAP50 mAP50-95)   Mask(P R mAP50 mAP50-95)
+    17816.0s 796 all       8074      61080       0.75       0.58      0.662      0.477      0.744      0.565      0.636      0.408
+
+  final model.val() pass, four decimals, these are the reported figures
+    17816.1s 799 mask mAP50    0.6362
+    17816.1s 800 mask mAP50-95 0.4080
+    17816.1s 801 box  mAP50    0.6623
+
+===============================================================
+RUN 2  yolo11s-seg, 18 epochs, 512 px
+run name: val (validation-only log, no training in it)
+source:   rooftop-training-full-run_6.log
+===============================================================
+  (this log contains no training, only a validation pass)
+
+  end-of-training validation
+    Class  Images  Instances   Box(P R mAP50 mAP50-95)   Mask(P R mAP50 mAP50-95)
+    16728.4s 582 all       8074      61080      0.755      0.586      0.672      0.482      0.755       0.58      0.657      0.443
+
+  final model.val() pass, four decimals, these are the reported figures
+    16728.5s 585 mask mAP50    0.6574
+    16728.5s 586 mask mAP50-95 0.4432
+    16728.5s 587 box  mAP50    0.6716
+
+===============================================================
+RUN 3  yolo11s-seg, 30 epochs, 512 px  <- SELECTED MODEL
+run name: rooftop-s30
+source:   rooftop-training-full-run_3.log
+===============================================================
+  18208.9s 41 30 epochs completed in 4.874 hours.
+
+  end-of-training validation
+    Class  Images  Instances   Box(P R mAP50 mAP50-95)   Mask(P R mAP50 mAP50-95)
+    18467.6s 646 all       8074      61080       0.76      0.594      0.681      0.491      0.758      0.588      0.666      0.452
+
+  final model.val() pass, four decimals, these are the reported figures
+    18467.6s 649 mask mAP50    0.6661
+    18467.6s 650 mask mAP50-95 0.4523
+    18467.6s 651 box  mAP50    0.6809
+
+===============================================================
+RUN 4  yolo11s-seg, 22 epochs, 640 px
+run name: rooftop-final
+source:   rooftop-training-full-run_7.log
+===============================================================
+  31054.8s 28 22 epochs completed in 6.797 hours.
+
+  end-of-training validation
+    Class  Images  Instances   Box(P R mAP50 mAP50-95)   Mask(P R mAP50 mAP50-95)
+    31586.2s 637 all       8074      61080      0.768      0.591      0.684      0.496      0.769      0.581      0.663      0.444
+
+  final model.val() pass, four decimals, these are the reported figures
+    31586.4s 640 mask mAP50    0.6626
+    31586.4s 641 mask mAP50-95 0.4439
+    31586.4s 642 box  mAP50    0.6840
+
+
+===============================================================
+NOT RETAINED
+===============================================================
+  The 18-epoch run's training time (3.17 hours in the model selection table)
+  comes from that run's training log, which was not kept. The log that was kept
+  for that model, rooftop-training-full-run_6.log, is a validation pass only and
+  carries no timing line. Its metrics are recorded above and they match.
+
+  The tile-split leakage run (20 epochs, mask mAP50 0.6408 on chips from seen
+  tiles and 0.6301 on chips from unseen tiles) has no retained log. That
+  experiment is repeatable: src/make_tile_split.py rebuilds the identical split
+  from seed 42, and its --evaluate mode scores a model on both validation sets.
+
+  Also run but not reported: a 2-epoch smoke test on 2% of the data
+  (runs/segment/gpu_test, 0.051 hours, mask mAP50 0.00266). It exists only to
+  prove the pipeline runs end to end and its metrics are meaningless.

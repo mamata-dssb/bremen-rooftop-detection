@@ -7,7 +7,7 @@ reads it directly.
 The defaults are the settings that produced the reported model: yolo11s-seg,
 30 epochs, 512 px, batch 24, two T4 GPUs, 4.87 hours of training time. Running
 this with no arguments other than --data reproduces mask mAP50 0.6661 and
-mAP50-95 0.4530 on the provided validation split.
+mAP50-95 0.4523 on the provided validation split.
 
 Three defaults are not the ultralytics defaults, and the reason matters:
 

@@ -54,10 +54,18 @@ Kaggle and were evaluated on the provided validation split.
 
 | Run | mask mAP50 | mask mAP50-95 | mask R | box mAP50 | training h |
 | --- | --- | --- | --- | --- | --- |
-| yolo11n-seg, 30 ep, 512 px | 0.6360 | 0.4080 | 0.565 | 0.6623 | 4.70 |
+| yolo11n-seg, 30 ep, 512 px | 0.6362 | 0.4080 | 0.565 | 0.6623 | 4.70 |
 | yolo11s-seg, 18 ep, 512 px | 0.6574 | 0.4432 | 0.580 | 0.6716 | 3.17 |
-| **yolo11s-seg, 30 ep, 512 px** | **0.6661** | **0.4530** | **0.588** | 0.6809 | 4.87 |
+| **yolo11s-seg, 30 ep, 512 px** | **0.6661** | **0.4523** | **0.588** | 0.6809 | 4.87 |
 | yolo11s-seg, 22 ep, 640 px, mask_ratio 2 | 0.6626 | 0.4439 | 0.581 | 0.6840 | 6.80 |
+
+Every metric above is the final `model.val()` pass, which ultralytics prints to
+four decimals, not the end-of-training row, which it prints to three. The two
+differ in the last digit because the final pass reloads `best.pt` and re-runs
+NMS: for the selected run the end-of-training row reads 0.452 where the final
+pass reads 0.4523, and the last training epoch in
+`results/training_rooftop_s30.csv` reads 0.45297. The raw log lines for all four
+runs are in `results/run_logs.txt`.
 
 Training hours are the figure each run's log reports as "N epochs completed in
 X hours". Whole-job time, which is what Kaggle bills, is higher because it
@@ -405,6 +413,12 @@ The only difference is whether the tile was familiar.
 | gap | +0.0107 | +0.0058 |
 | relative | +1.7% | +1.4% |
 
+The log for this run was not retained, so the two scores above are transcribed
+from it rather than reproduced from a file. The experiment is repeatable:
+`make_tile_split.py` rebuilds the identical split from seed 42, and its
+`--evaluate` mode scores a model on both validation sets. The logs that were
+retained, for the four model selection runs, are in `results/run_logs.txt`.
+
 **The optimism is about 1.7%, not the large effect the 99.9% figure suggests.**
 Sharing a tile means sharing the flight, the season and the lighting, but a
 512 px chip is a small piece of a 5000 px photo, so neighbouring chips mostly
@@ -495,9 +509,12 @@ of each step rather than two that can drift apart.
   run, area conversion sanity check
 - `label_quality_check.ipynb`: no coding required; displays chips with their
   polygons overlaid so mismatches can be counted by eye
-- `train_full.ipynb`: the Kaggle notebook that produced the reported model. Five
-  cells, and it calls the same settings as `src/train.py`. Kept as the record of
-  how the reported run was actually launched, not as a second implementation.
+- `train_full.ipynb`: the Kaggle notebook for the **first** training run,
+  `yolo11n-seg` at 30 epochs and 512 px, batch 32, patience 8, run name
+  `rooftop-full`. It predates `src/train.py` and does not carry the cosine
+  schedule or the nadir augmentation settings that the selected model used, so
+  it reproduces run 1 of the model selection table, not the reported model. Kept
+  as the record of how that run was launched.
 
 ## Things that will break this
 
