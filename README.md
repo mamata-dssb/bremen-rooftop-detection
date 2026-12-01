@@ -81,7 +81,7 @@ Three hypotheses were tested. Two held, one did not.
 
 The third result is worth stating plainly. At 640 px the box scores rose (+0.003
 mAP50) while the mask scores fell. Compared epoch for epoch the two runs were
-level, with 640 px costing 17.6 minutes per epoch against 9.75. Upscaling 512 px
+level, with 640 px costing 18.5 minutes per epoch against 9.75. Upscaling 512 px
 chips adds interpolated pixels, not detail, so the box head gains spatial room to
 place a rectangle while the mask head gains nothing to trace. Precision rose to
 0.769 and recall fell to 0.581: the model became more cautious about what it
@@ -236,9 +236,9 @@ Rooftop area is strongly concentrated:
 | 25% | 59.1% | 2.4x |
 | 50% | 90.1% | 1.8x |
 
-**Half of the rooftop area sits in 281 tiles, 70 km², a fifth of the land. 80%
-sits in 574 tiles, 144 km².** A further 282 tiles (70.5 km², 19.7% of the tiled
-area) contain no detected rooftop at all.
+**Half of the rooftop area sits in 281 tiles, 70 km², a fifth of the tiled
+area. 80% sits in 574 tiles, 144 km².** A further 282 tiles (70.5 km², 19.7%
+of the tiled area) contain no detected rooftop at all.
 
 For a planner this is the operative result. A single city total gives no
 guidance; a ranked list of 500 m squares does.
@@ -413,11 +413,11 @@ The only difference is whether the tile was familiar.
 | gap | +0.0107 | +0.0058 |
 | relative | +1.7% | +1.4% |
 
-The log for this run was not retained, so the two scores above are transcribed
-from it rather than reproduced from a file. The experiment is repeatable:
+Both scores are printed directly by that run, which took 2.502 hours over 20
+epochs (`rooftop-tile-split.log`). The extract is in `results/run_logs.txt`
+alongside the four model selection runs. The experiment is also repeatable:
 `make_tile_split.py` rebuilds the identical split from seed 42, and its
-`--evaluate` mode scores a model on both validation sets. The logs that were
-retained, for the four model selection runs, are in `results/run_logs.txt`.
+`--evaluate` mode scores a model on both validation sets.
 
 **The optimism is about 1.7%, not the large effect the 99.9% figure suggests.**
 Sharing a tile means sharing the flight, the season and the lighting, but a
@@ -433,8 +433,8 @@ Caveat on the comparison: the tile-split model was trained on 27,134 chips for
 reported model's. The gap between its two validation sets is the measurement,
 not its absolute level.
 
-**The chips are a sample, not a map.** The 53,830 chips come from 1,434
-orthophoto tiles. A complete tiling would be 116,154 chips, so the dataset holds
+**The chips are a sample, not a map.** The 53,830 chips come from 1,435
+orthophoto tiles. A complete tiling would be 116,235 chips, so the dataset holds
 46.3% of them. The chips cover 141.11 km2 against 358.75 km2 of tile footprint.
 All figures therefore describe the area analysed, not the whole city. Scaling up
 would assume the unsampled chips have the same roof density as the sampled ones,

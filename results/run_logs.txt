@@ -12,6 +12,7 @@ Source files, as downloaded from Kaggle:
   rooftop-training-full-run_5.log   6,748,429 bytes  (byte-identical to run_4)
   rooftop-training-full-run_6.log     225,571 bytes
   rooftop-training-full-run_7.log   1,909,703 bytes
+  rooftop-tile-split.log            3,217,612 bytes
 
 ===============================================================
 RUN 1  yolo11n-seg, 30 epochs, 512 px
@@ -79,17 +80,25 @@ source:   rooftop-training-full-run_7.log
 
 
 ===============================================================
+RUN 5  yolo11s-seg, 20 epochs, 512 px, tile-level split
+run name: rooftop-tile-split
+source:   rooftop-tile-split.log
+purpose:  measure how much the provided split's tile overlap inflates the score
+===============================================================
+  13036.2s 90 20 epochs completed in 2.502 hours.
+
+  two validation passes, printed by the run itself
+    13470.9s 831 validation set             mask mAP50  mask mAP50-95
+    13470.9s 833 chips from SEEN tiles          0.6408         0.4226
+    13470.9s 834 chips from UNSEEN tiles        0.6301         0.4168
+
+===============================================================
 NOT RETAINED
 ===============================================================
   The 18-epoch run's training time (3.17 hours in the model selection table)
   comes from that run's training log, which was not kept. The log that was kept
   for that model, rooftop-training-full-run_6.log, is a validation pass only and
   carries no timing line. Its metrics are recorded above and they match.
-
-  The tile-split leakage run (20 epochs, mask mAP50 0.6408 on chips from seen
-  tiles and 0.6301 on chips from unseen tiles) has no retained log. That
-  experiment is repeatable: src/make_tile_split.py rebuilds the identical split
-  from seed 42, and its --evaluate mode scores a model on both validation sets.
 
   Also run but not reported: a 2-epoch smoke test on 2% of the data
   (runs/segment/gpu_test, 0.051 hours, mask mAP50 0.00266). It exists only to
