@@ -12,7 +12,7 @@ Confirmed by Michalke on 16 November 2026.
 | --- | --- |
 | In person session at D-Forge | Saturday 21 November, 10:00 |
 | No session | Thursday 19 November |
-| Report due | Wednesday 3 December, 23:59 |
+| Report due | Wednesday 2 December, 23:59 |
 | Presentation delivered in person | Wednesday 3 December, class runs 08:30 to 13:45 |
 
 Each presentation gets 20 minutes in total, 5 of which are discussion. So about
